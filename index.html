@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>黑岛论坛</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: #0a0a0a;
+            color: #f0f0f0;
+            min-height: 100vh;
+            padding-bottom: 30px;
+        }
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 10, 10, 0.85);
+            backdrop-filter: blur(12px);
+            padding: 12px 20px;
+            border-bottom: 1px solid #1a1a1a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header h1 { font-size: 20px; color: #ff4444; font-weight: 700; }
+        .user-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .user-bar .username { font-size: 13px; color: #ccc; }
+        .btn {
+            padding: 5px 12px;
+            border: none;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            background: #8b0000;
+            color: white;
+        }
+        .btn:active { transform: scale(0.95); }
+        .btn-outline { background: transparent; border: 1px solid #444; color: #ccc; }
+        .btn-outline:hover { border-color: #8b0000; color: #ff4444; }
+        .btn-sm { padding: 4px 10px; font-size: 11px; }
+        .btn-dev { background: #2a6b8b; border: 1px solid #4a9bcb; color: white; }
+        .btn-danger { background: transparent; border: 1px solid #ff4444; color: #ff4444; }
+        .btn-ban { background: #ff4444; color: white; border: 1px solid #ff4444; }
+        .btn-unban { background: transparent; border: 1px solid #4a9bcb; color: #4a9bcb; }
+        .hidden { display: none !important; }
+        .container { max-width: 800px; margin: 0 auto; padding: 0 16px; }
+
+        /* 登录 */
+        .auth-card {
+            background: #141414;
+            padding: 24px 20px;
+            border-radius: 16px;
+            margin-top: 20px;
+            border: 1px solid #2a2a2a;
+        }
+        .auth-card h3 { font-size: 20px; margin-bottom: 12px; color: #ff4444; }
+        .auth-card input {
+            width: 100%;
+            padding: 10px 14px;
+            background: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 10px;
+            color: #f0f0f0;
+            font-size: 14px;
+            margin-bottom: 10px;
+            outline: none;
+        }
+        .auth-card input:focus { border-color: #8b0000; }
+        .auth-card .btn { width: 100%; padding: 10px; font-size: 15px; border-radius: 10px; }
+        .auth-switch { text-align: center; margin-top: 12px; font-size: 13px; color: #888; }
+        .link-btn { background: none; border: none; color: #ff4444; text-decoration: underline; cursor: pointer; }
+
+        /* 发帖 */
+        .post-box {
+            background: #141414;
+            padding: 16px;
+            border-radius: 16px;
+            margin-top: 16px;
+            border: 1px solid #2a2a2a;
+        }
+        .post-box h3 { font-size: 16px; margin-bottom: 10px; color: #ff4444; }
+        .post-box select, .post-box input, .post-box textarea {
+            width: 100%;
+            padding: 10px 14px;
+            background: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 10px;
+            color: #f0f0f0;
+            font-size: 14px;
+            margin-bottom: 8px;
+            outline: none;
+            font-family: inherit;
+        }
+        .post-box textarea { resize: vertical; min-height: 80px; }
+        .post-box .btn { width: 100%; padding: 10px; border-radius: 10px; font-size: 15px; }
+
+        /* 管理 */
+        .admin-panel, .dev-panel {
+            background: #141414;
+            padding: 16px;
+            border-radius: 16px;
+            margin-top: 16px;
+            border: 1px solid #2a2a2a;
+        }
+        .dev-panel { border-color: #4a9bcb; }
+        .toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+        }
+        .toggle-switch {
+            width: 44px;
+            height: 24px;
+            background: #333;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+            flex-shrink: 0;
+        }
+        .toggle-switch.active { background: #8b0000; }
+        .toggle-switch::after {
+            content: "";
+            display: block;
+            width: 18px;
+            height: 18px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            transition: 0.3s;
+        }
+        .toggle-switch.active::after { transform: translateX(20px); }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .stat-card {
+            background: #1a1a1a;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-card .num { font-size: 24px; color: #4a9bcb; font-weight: 700; }
+        .stat-card .label { font-size: 12px; color: #888; }
+
+        /* 搜索 */
+        .search-bar {
+            display: flex;
+            gap: 8px;
+            margin: 16px 0;
+            flex-wrap: wrap;
+        }
+        .search-bar input {
+            flex: 1;
+            padding: 10px 14px;
+            background: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 10px;
+            color: #f0f0f0;
+            font-size: 14px;
+            outline: none;
+            min-width: 120px;
+        }
+        .search-bar input:focus { border-color: #8b0000; }
+        .search-bar select {
+            padding: 10px 14px;
+            background: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 10px;
+            color: #f0f0f0;
+            font-size: 13px;
+            outline: none;
+        }
+        .search-count {
+            font-size: 12px;
+            color: #888;
+            align-self: center;
+        }
+
+        /* 帖子列表 */
+        .post-item {
+            background: #141414;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #2a2a2a;
+            border-left: 3px solid #8b0000;
+            transition: 0.2s;
+        }
+        .post-item:active { transform: scale(0.99); }
+        .post-item .title { font-size: 17px; font-weight: 600; }
+        .post-item .meta {
+            font-size: 12px;
+            color: #888;
+            margin: 4px 0;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .post-item .meta a {
+            color: #8fcbff;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .post-item .banned-tag {
+            display: inline-block;
+            background: #ff4444;
+            color: #fff;
+            font-size: 10px;
+            padding: 0 6px;
+            border-radius: 4px;
+        }
+        .post-item .content {
+            font-size: 14px;
+            color: #bbb;
+            margin: 6px 0;
+        }
+        .post-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        .post-actions button {
+            background: transparent;
+            border: 1px solid #444;
+            padding: 3px 14px;
+            border-radius: 16px;
+            color: #aaa;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .post-actions button:active { transform: scale(0.92); }
+        .post-actions .dev-delete { border-color: #4a9bcb; color: #4a9bcb; }
+
+        /* AI 分析按钮 */
+        .ai-analyze-btn {
+            background: #1a4a3a !important;
+            border: 1px solid #3a8a5a !important;
+            color: #8affb5 !important;
+        }
+        .ai-analyze-btn:hover {
+            background: #2a5a4a !important;
+        }
+
+        .comment-section {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #2a2a2a;
+        }
+        .comment-item {
+            background: #111;
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-bottom: 4px;
+            font-size: 13px;
+        }
+        .comment-item .cmt-meta { font-size: 11px; color: #666; }
+        .comment-input-box {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .comment-input-box input {
+            flex: 1;
+            padding: 8px 12px;
+            background: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 20px;
+            color: #f0f0f0;
+            font-size: 13px;
+            outline: none;
+        }
+        .comment-input-box input:focus { border-color: #8b0000; }
+        .comment-input-box .btn { border-radius: 20px; padding: 6px 16px; }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(30,30,30,0.95);
+            backdrop-filter: blur(8px);
+            color: white;
+            padding: 10px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            z-index: 999;
+            max-width: 90%;
+            border: 1px solid #444;
+        }
+
+        .edit-box {
+            margin-top: 10px;
+            padding: 12px;
+            background: #1a1a1a;
+            border-radius: 10px;
+            border: 1px solid #444;
+        }
+        .edit-box input, .edit-box textarea {
+            width: 100%;
+            padding: 8px 12px;
+            background: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #f0f0f0;
+            font-size: 13px;
+            margin-bottom: 6px;
+            outline: none;
+            font-family: inherit;
+        }
+        .edit-box textarea { min-height: 60px; resize: vertical; }
+        .back-btn {
+            display: inline-block;
+            margin: 12px 0 6px;
+            padding: 8px 20px;
+            border-radius: 20px;
+            background: transparent;
+            border: 1px solid #444;
+            color: #ccc;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .back-btn:active { transform: scale(0.95); }
+
+        .category-tag {
+            display: inline-block;
+            font-size: 10px;
+            padding: 1px 10px;
+            border-radius: 12px;
+            background: #333;
+            color: #ccc;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+        .category-tag.tech { background: #1a4a6b; color: #8fcbff; }
+        .category-tag.help { background: #6b4a1a; color: #ffd78f; }
+        .category-tag.announce { background: #6b1a1a; color: #ff8f8f; }
+        .category-tag.chat { background: #4a6b1a; color: #b5ff8f; }
+
+        /* 个人主页 */
+        .profile-header {
+            position: relative;
+            margin: 0 -16px;
+            background: #1a1a1a;
+            overflow: hidden;
+        }
+        .profile-bg {
+            width: 100%;
+            height: 160px;
+            background: linear-gradient(135deg, #1a0a0a, #2a1a3a);
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+        .profile-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .profile-bg .upload-bg-btn {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            border: none;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+        }
+        .profile-info-wrap {
+            padding: 0 20px 20px;
+            margin-top: -40px;
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: flex-end;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .profile-avatar-wrap {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            flex-shrink: 0;
+        }
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 3px solid rgba(255,255,255,0.2);
+            background: linear-gradient(135deg, #8b0000, #cc2222);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 700;
+            color: white;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .profile-avatar .upload-avatar-btn {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            font-size: 14px;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .profile-name-bio {
+            flex: 1;
+            min-width: 150px;
+        }
+        .profile-name-bio .name {
+            font-size: 22px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .profile-name-bio .name .banned-badge {
+            font-size: 14px;
+            color: #ff4444;
+            background: rgba(255,68,68,0.15);
+            padding: 0 10px;
+            border-radius: 12px;
+        }
+        .profile-name-bio .bio {
+            font-size: 14px;
+            color: #aaa;
+            margin-top: 2px;
+        }
+        .edit-bio-wrap {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .edit-bio-wrap input {
+            padding: 6px 14px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid #444;
+            border-radius: 20px;
+            color: #f0f0f0;
+            font-size: 13px;
+            outline: none;
+            flex: 1;
+            min-width: 120px;
+        }
+        .edit-bio-wrap input:focus { border-color: #8b0000; }
+
+        .profile-stats {
+            display: flex;
+            gap: 30px;
+            padding: 8px 20px 12px;
+            border-top: 1px solid #2a2a2a;
+            background: rgba(20,20,20,0.6);
+        }
+        .profile-stats .stat-item {
+            text-align: center;
+            cursor: default;
+        }
+        .profile-stats .stat-item .num {
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+        }
+        .profile-stats .stat-item .label {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .profile-tabs {
+            display: flex;
+            justify-content: center;
+            border-bottom: 1px solid #2a2a2a;
+            margin: 0 -16px;
+            background: rgba(20,20,20,0.6);
+            backdrop-filter: blur(8px);
+        }
+        .profile-tabs .tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px 0;
+            font-size: 14px;
+            color: #888;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+        .profile-tabs .tab.active {
+            color: #fff;
+            border-bottom-color: #ff4444;
+        }
+        .profile-tabs .tab:active { opacity: 0.6; }
+
+        .profile-posts { padding: 12px 0; }
+        .profile-post-card {
+            background: #141414;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            border: 1px solid #2a2a2a;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .profile-post-card:active { transform: scale(0.98); }
+        .profile-post-card .title { font-size: 15px; font-weight: 600; }
+        .profile-post-card .meta {
+            font-size: 12px;
+            color: #888;
+            margin-top: 4px;
+        }
+        .profile-empty {
+            text-align: center;
+            padding: 40px 0;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .profile-admin-actions {
+            padding: 12px 20px;
+            border-top: 1px solid #2a2a2a;
+            background: rgba(20,20,20,0.4);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin: 0 -16px;
+        }
+        .profile-admin-actions .ban-reason {
+            font-size: 13px;
+            color: #ff8888;
+        }
+
+        @media (max-width: 500px) {
+            .profile-stats { gap: 20px; }
+            .profile-avatar-wrap,
+            .profile-avatar { width: 68px; height: 68px; }
+            .profile-avatar { font-size: 26px; }
+            .profile-name-bio .name { font-size: 18px; }
+            .profile-bg { height: 120px; }
+            .profile-info-wrap { margin-top: -30px; }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>🌑 黑岛</h1>
+    <div class="user-bar" id="userBar"></div>
+</header>
+
+<div class="container">
+
+    <div id="authSection" class="auth-card">
+        <div id="loginForm">
+            <h3>登录</h3>
+            <input type="text" id="loginUsername" placeholder="用户名">
+            <input type="password" id="loginPassword" placeholder="密码">
+            <button class="btn" onclick="handleLogin()">登录</button>
+            <div class="auth-switch">没有账号？ <button class="link-btn" onclick="toggleAuth(true)">注册</button></div>
+        </div>
+        <div id="registerForm" class="hidden">
+            <h3>注册</h3>
+            <input type="text" id="regUsername" placeholder="用户名 (≥2字符)">
+            <input type="password" id="regPassword" placeholder="密码 (≥4位)">
+            <input type="password" id="regPassword2" placeholder="确认密码">
+            <button class="btn" onclick="handleRegister()">注册</button>
+            <div class="auth-switch">已有账号？ <button class="link-btn" onclick="toggleAuth(false)">登录</button></div>
+        </div>
+    </div>
+
+    <div id="postBox" class="post-box hidden">
+        <h3>✏️ 发布新讨论</h3>
+        <select id="categorySelect">
+            <option value="tech">技术</option>
+            <option value="help">求助</option>
+            <option value="announce">公告</option>
+            <option value="chat">闲谈</option>
+        </select>
+        <input type="text" id="titleInput" placeholder="标题（最多50字）" maxlength="50">
+        <textarea id="contentInput" rows="3" placeholder="内容..."></textarea>
+        <button class="btn" onclick="createPost()">发布</button>
+    </div>
+
+    <div id="adminPanel" class="admin-panel hidden">
+        <h4 style="color:#ff4444;">⚙️ 管理</h4>
+        <div class="toggle-row">
+            <span>维护模式（禁止发帖/评论）</span>
+            <div class="toggle-switch" id="maintenanceToggle" onclick="toggleMaintenance()"></div>
+        </div>
+        <div class="toggle-row">
+            <span>清空所有帖子</span>
+            <button class="btn btn-danger" onclick="clearAllPosts()">清空</button>
+        </div>
+    </div>
+
+    <div id="devPanel" class="dev-panel hidden">
+        <h4 style="color:#4a9bcb;">🛠️ 开发者工具</h4>
+        <div class="stats-grid">
+            <div class="stat-card"><div class="num" id="totalPosts">0</div><div class="label">总帖子</div></div>
+            <div class="stat-card"><div class="num" id="totalUsers">0</div><div class="label">注册用户</div></div>
+            <div class="stat-card"><div class="num" id="totalComments">0</div><div class="label">总评论</div></div>
+            <div class="stat-card"><div class="num" id="serverTime">--</div><div class="label">服务器时间</div></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-dev" onclick="refreshStats()">刷新统计</button>
+            <button class="btn btn-dev" onclick="generateTestPost()">生成测试帖</button>
+            <button class="btn btn-outline" onclick="exportData()">导出数据</button>
+        </div>
+    </div>
+
+    <div class="search-bar" id="searchBar">
+        <input type="text" id="searchInput" placeholder="🔍 搜索标题/作者..." oninput="renderPosts()">
+        <select id="categoryFilter" onchange="renderPosts()">
+            <option value="">全部分类</option>
+            <option value="tech">技术</option>
+            <option value="help">求助</option>
+            <option value="announce">公告</option>
+            <option value="chat">闲谈</option>
+        </select>
+        <span class="search-count" id="searchCount"></span>
+    </div>
+
+    <div id="mainContent"></div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script>
+// ============================================================
+// 完整前端 - 包含用户封禁 + AI 分析功能
+// ============================================================
+
+const API_URL = 'api.php';
+
+let currentUser = null;
+let authToken = localStorage.getItem('blackisland_token') || '';
+let posts = [];
+let users = [];
+let maintenanceMode = false;
+let _profileTarget = null;
+let _profileTab = 'posts';
+
+// ---------- 工具 ----------
+function showToast(msg, duration=2500) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.add('hidden'), duration);
+}
+
+function escapeHtml(text) {
+    if (!text) return '';
+    const d = document.createElement('div');
+    d.textContent = text;
+    return d.innerHTML;
+}
+
+function getCategoryLabel(cat) {
+    const map = { tech:'技术', help:'求助', announce:'公告', chat:'闲谈' };
+    return map[cat] || '未分类';
+}
+
+function isUserBanned(username) {
+    const u = users.find(user => user.username === username);
+    return u ? u.isBanned : false;
+}
+
+// ---------- 数据 ----------
+async function loadData() {
+    try {
+        const res = await fetch(API_URL + '?action=getPosts');
+        const data = await res.json();
+        posts = data.data?.posts || data.posts || [];
+        const saved = localStorage.getItem('blackisland_user');
+        if(saved) currentUser = JSON.parse(saved);
+        renderUI();
+        renderPosts();
+    } catch(e){ console.error(e); showToast('⚠️无法连接服务器'); }
+}
+
+async function saveData(){ return true; }
+
+// ---------- 登录/注册 ----------
+async function handleLogin() {
+    const username = document.getElementById('loginUsername').value.trim();
+    const password = document.getElementById('loginPassword').value.trim();
+    if (!username || !password) return showToast('请输入用户名和密码');
+
+    try {
+        const res = await fetch(API_URL + '?action=login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+        const result = await res.json();
+        if (result.status === 'ok') {
+            currentUser = result.user;
+            authToken = result.token || '';
+            localStorage.setItem('blackisland_token', authToken);
+            localStorage.setItem('blackisland_user', JSON.stringify(currentUser));
+            renderUI();
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+            showToast('登录成功！');
+        } else {
+            showToast('用户名或密码错误');
+        }
+    } catch (e) {
+        showToast('登录失败');
+    }
+}
+
+async function handleRegister() {
+    const username=document.getElementById('regUsername').value.trim();
+    const password=document.getElementById('regPassword').value.trim();
+    const pwd2=document.getElementById('regPassword2').value.trim();
+    if(username.length<2)return showToast('用户名至少2字符');
+    if(password.length<4)return showToast('密码至少4位');
+    if(password!==pwd2)return showToast('密码不一致');
+    try{
+        const res=await fetch(API_URL+'?action=register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
+        const r=await res.json();
+        if(r.status==='ok'){showToast('注册成功，请登录');toggleAuth(false);}else showToast(r.message||'注册失败');
+    }catch(e){showToast('注册失败');}
+}
+
+function toggleAuth(isReg) {
+    document.getElementById('loginForm').classList.toggle('hidden', isReg);
+    document.getElementById('registerForm').classList.toggle('hidden', !isReg);
+}
+
+function logout() {
+    currentUser = null;
+    localStorage.removeItem('blackisland_user');
+    localStorage.removeItem('blackisland_token');
+    authToken='';
+    _profileTarget = null;
+    renderUI();
+}
+
+function toggleAdmin() {
+    document.getElementById('adminPanel').classList.toggle('hidden');
+    document.getElementById('devPanel').classList.toggle('hidden');
+}
+
+// ---------- UI ----------
+function renderUI() {
+    const userBar = document.getElementById('userBar');
+    const authSection = document.getElementById('authSection');
+    const postBox = document.getElementById('postBox');
+    const adminPanel = document.getElementById('adminPanel');
+    const devPanel = document.getElementById('devPanel');
+    const toggle = document.getElementById('maintenanceToggle');
+
+    if (currentUser) {
+        let label = '';
+        if (currentUser.role === 'admin') label = ' [管理员]';
+        else if (currentUser.role === 'developer') label = ' [开发者]';
+        const bannedLabel = currentUser.isBanned ? ' 🚫' : '';
+        userBar.innerHTML = `
+            <span class="username">👤 ${escapeHtml(currentUser.username)}${label}${bannedLabel}</span>
+            <button class="btn btn-sm" onclick="viewProfile('${escapeHtml(currentUser.username)}')">我的主页</button>
+            ${currentUser.role === 'admin' || currentUser.role === 'developer' ? `<button class="btn btn-sm" onclick="toggleAdmin()">管理</button>` : ''}
+            <button class="btn btn-outline btn-sm" onclick="logout()">退出</button>
+        `;
+        authSection.classList.add('hidden');
+        postBox.classList.remove('hidden');
+        if (currentUser.role === 'admin') {
+            adminPanel.classList.remove('hidden');
+            toggle.classList.toggle('active', maintenanceMode);
+        } else {
+            adminPanel.classList.add('hidden');
+        }
+        if (currentUser.role === 'developer') {
+            devPanel.classList.remove('hidden');
+            refreshStats();
+        } else {
+            devPanel.classList.add('hidden');
+        }
+    } else {
+        userBar.innerHTML = `<button class="btn" onclick="toggleAuth(false)">登录 / 注册</button>`;
+        authSection.classList.remove('hidden');
+        postBox.classList.add('hidden');
+        adminPanel.classList.add('hidden');
+        devPanel.classList.add('hidden');
+    }
+
+    if (!_profileTarget) {
+        document.getElementById('searchBar').style.display = 'flex';
+        renderPosts();
+    } else {
+        document.getElementById('searchBar').style.display = 'none';
+    }
+}
+
+// ---------- 帖子列表 ----------
+function renderPosts() {
+    const container = document.getElementById('mainContent');
+    const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+    const catFilter = document.getElementById('categoryFilter').value;
+
+    let filtered = [...posts].sort((a,b) => b.id - a.id);
+    if (keyword) filtered = filtered.filter(p => p.title.toLowerCase().includes(keyword) || p.content.toLowerCase().includes(keyword) || p.author.toLowerCase().includes(keyword));
+    if (catFilter) filtered = filtered.filter(p => p.category === catFilter);
+    document.getElementById('searchCount').textContent = `${filtered.length} / ${posts.length}`;
+
+    if (filtered.length === 0) {
+        container.innerHTML = `<div style="text-align:center;padding:40px 0;color:#555;">暂无帖子</div>`;
+        return;
+    }
+
+    container.innerHTML = filtered.map(p => {
+        const isOwner = currentUser && currentUser.username === p.author;
+        const canDelete = isOwner || (currentUser && ['admin','developer'].includes(currentUser.role));
+        const devClass = (currentUser && currentUser.role === 'developer' && !isOwner) ? 'dev-delete' : '';
+        const cat = p.category || 'chat';
+        const edited = p.editedAt ? `<span style="font-size:11px;color:#666;">(最后编辑 ${p.editedAt})</span>` : '';
+        const authorBanned = isUserBanned(p.author);
+        const bannedTag = authorBanned ? `<span class="banned-tag">🚫 已封禁</span>` : '';
+
+        const commentsHtml = (p.comments || []).map(c => `
+            <div class="comment-item">
+                <strong>${escapeHtml(c.author)}</strong> <span class="cmt-meta">${c.time}</span><br>
+                ${escapeHtml(c.text)}
+            </div>
+        `).join('');
+
+        const editBtn = isOwner ? `<button onclick="toggleEditPost('${p.id}')">✏️ 编辑</button>` : '';
+        const editBox = isOwner ? `
+            <div id="editBox_${p.id}" class="edit-box hidden">
+                <input type="text" id="editTitle_${p.id}" value="${escapeHtml(p.title)}" maxlength="50">
+                <textarea id="editContent_${p.id}" rows="2">${escapeHtml(p.content)}</textarea>
+                <div style="display:flex;gap:6px;">
+                    <button class="btn btn-sm" onclick="submitEditPost('${p.id}')">保存</button>
+                    <button class="btn btn-outline btn-sm" onclick="toggleEditPost('${p.id}')">取消</button>
+                </div>
+            </div>
+        ` : '';
+
+        return `
+            <div class="post-item">
+                <div class="title">${escapeHtml(p.title)} <span class="category-tag ${cat}">${getCategoryLabel(cat)}</span></div>
+                <div class="meta">
+                    <a onclick="viewProfile('${escapeHtml(p.author)}')">${escapeHtml(p.author)}</a> ${bannedTag}
+                    · ${p.time} ${edited}
+                </div>
+                <div class="content">${escapeHtml(p.content)}</div>
+                <div class="post-actions">
+                    <button onclick="likePost('${p.id}')">❤️ ${p.likes}</button>
+                    <button onclick="toggleComment('${p.id}')">💬 ${(p.comments||[]).length}</button>
+                    <button class="ai-analyze-btn" onclick="analyzePost('${p.id}')">🤖 AI分析</button>
+                    ${editBtn}
+                    ${canDelete ? `<button class="dev-delete" onclick="deletePost('${p.id}')">🗑 删除</button>` : ''}
+                </div>
+                ${editBox}
+                <div id="aiResult_${p.id}" class="hidden"></div>
+                <div class="comment-section">
+                    <div id="commentBox_${p.id}" class="comment-input-box hidden">
+                        <input type="text" id="commentInput_${p.id}" placeholder="说点什么..." maxlength="100">
+                        <button class="btn btn-sm" onclick="submitComment('${p.id}')">发送</button>
+                    </div>
+                    ${commentsHtml}
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+// ============================================================
+// 🆕 AI 分析功能
+// ============================================================
+async function analyzePost(postId) {
+    if (!currentUser) {
+        showToast('请先登录后再使用 AI 分析');
+        return;
+    }
+    showToast('🤔 AI 正在分析帖子线索，请稍候...');
+    try {
+        const res = await fetch('ai_helper.php?action=analyze&postId=' + postId);
+        const result = await res.json();
+        if (result.error) {
+            showToast('❌ ' + result.error);
+            return;
+        }
+        const container = document.getElementById('aiResult_' + postId);
+        if (container) {
+            container.innerHTML = `
+                <div style="background: #1a2a1a; padding: 12px; border-radius: 8px; border: 1px solid #4a8b4a; margin-top: 8px;">
+                    <div style="color: #4a9b4a; font-weight: bold; margin-bottom: 6px;">🧠 AI 线索分析</div>
+                    <div style="font-size: 14px; color: #ccc; white-space: pre-wrap;">${escapeHtml(result.content)}</div>
+                </div>
+            `;
+            container.classList.remove('hidden');
+        }
+        showToast('✅ AI 分析完成！');
+    } catch (e) {
+        showToast('⚠️ AI 分析失败，请稍后重试');
+        console.error(e);
+    }
+}
+
+// ---------- 发帖 ----------
+async function createPost(){
+    if(!currentUser)return showToast('请先登录');
+    const title=document.getElementById('titleInput').value.trim();
+    const content=document.getElementById('contentInput').value.trim();
+    const category=document.getElementById('categorySelect').value;
+    if(!title||!content)return showToast('标题和内容不能为空');
+    try{
+        const res=await fetch(API_URL+'?action=createPost',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:authToken,title,content,category})});
+        const r=await res.json();
+        if(r.status==='ok'){document.getElementById('titleInput').value='';document.getElementById('contentInput').value='';showToast('发布成功');loadData();}
+        else showToast(r.message||'发布失败');
+    }catch(e){showToast('发布失败');}
+}
+
+// ---------- 点赞 ----------
+async function likePost(id) {
+    if (!currentUser) return showToast('请先登录');
+    const p = posts.find(p => String(p.id) === String(id));
+    if (p) { p.likes++; await saveData(); renderPosts(); }
+}
+
+// ---------- 删除 ----------
+async function deletePost(id) {
+    if (!currentUser) return;
+    const p = posts.find(p => String(p.id) === String(id));
+    if (!p) return;
+    const isOwner = p.author === currentUser.username;
+    const isAdminOrDev = ['admin','developer'].includes(currentUser.role);
+    if (!isOwner && !isAdminOrDev) return showToast('无权删除');
+    if (!confirm(`确定删除“${p.title}”？`)) return;
+    posts = posts.filter(p => String(p.id) !== String(id));
+    await saveData();
+    renderPosts();
+}
+
+// ---------- 评论 ----------
+function toggleComment(id) {
+    if (!currentUser) return showToast('请先登录');
+    if (currentUser.isBanned) return showToast('您已被封禁，无法评论');
+    if (maintenanceMode) return showToast('维护模式禁止评论');
+    const box = document.getElementById('commentBox_' + id);
+    box.classList.toggle('hidden');
+    if (!box.classList.contains('hidden')) {
+        document.getElementById('commentInput_' + id).focus();
+    }
+}
+
+async function submitComment(id) {
+    if (!currentUser) return showToast('请先登录');
+    if (currentUser.isBanned) return showToast('您已被封禁，无法评论');
+    const input = document.getElementById('commentInput_' + id);
+    const text = input.value.trim();
+    if (!text) return;
+    const p = posts.find(p => String(p.id) === String(id));
+    if (p) {
+        if (!p.comments) p.comments = [];
+        p.comments.push({ author: currentUser.username, text, time: new Date().toLocaleString('zh-CN') });
+        await saveData();
+        renderPosts();
+        input.value = '';
+    }
+}
+
+// ---------- 编辑帖子 ----------
+function toggleEditPost(id) {
+    const box = document.getElementById('editBox_' + id);
+    if (box) {
+        box.classList.toggle('hidden');
+        if (!box.classList.contains('hidden')) {
+            const p = posts.find(p => p.id === id);
+            if (p) {
+                document.getElementById('editTitle_' + id).value = p.title;
+                document.getElementById('editContent_' + id).value = p.content;
+            }
+        }
+    }
+}
+
+async function submitEditPost(id) {
+    const title = document.getElementById('editTitle_' + id).value.trim();
+    const content = document.getElementById('editContent_' + id).value.trim();
+    if (!title || !content) return showToast('标题和内容不能为空');
+    try {
+        const res = await fetch(API_URL + '?action=editPost', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, title, content, username: currentUser.username })
+        });
+        const result = await res.json();
+        if (result.status === 'ok') {
+            const p = posts.find(p => p.id === id);
+            if (p) { p.title = title; p.content = content; p.editedAt = result.editedAt; }
+            renderPosts();
+            showToast('已更新！');
+        } else {
+            showToast(result.message || '编辑失败');
+        }
+    } catch (e) {
+        showToast('网络错误');
+    }
+}
+
+// ============================================================
+// 个人主页（含头像/背景/封禁管理）
+// ============================================================
+
+async function viewProfile(username) {
+    _profileTarget = username;
+    _profileTab = 'posts';
+    await renderProfilePage(username, 'posts');
+}
+
+async function renderProfilePage(username, tab = 'posts') {
+    try {
+        const res = await fetch(API_URL + '?action=getUser&username=' + encodeURIComponent(username));
+        const result = await res.json();
+        if (result.status !== 'ok') {
+            showToast('用户不存在');
+            return;
+        }
+        const user = result.user;
+        const userPosts = posts.filter(p => p.author === username);
+        const totalLikes = userPosts.reduce((s, p) => s + p.likes, 0);
+        const isOwn = currentUser && currentUser.username === username;
+        const isAdmin = currentUser && currentUser.role === 'admin';
+
+        const likedIds = JSON.parse(localStorage.getItem('blackisland_liked_' + username) || '[]');
+        const likedPosts = posts.filter(p => likedIds.includes(p.id));
+
+        const targetPosts = tab === 'posts' ? userPosts : likedPosts;
+        let listHtml = targetPosts.length === 0
+            ? `<div class="profile-empty">${tab === 'posts' ? '还没有发布帖子' : '还没有点赞任何帖子'}</div>`
+            : targetPosts.map(p => `
+                <div class="profile-post-card" onclick="showPostFromProfile(${p.id})">
+                    <div class="title">${escapeHtml(p.title)} <span class="category-tag ${p.category||'chat'}">${getCategoryLabel(p.category||'chat')}</span></div>
+                    <div class="meta">${p.time} · ❤️ ${p.likes} · 💬 ${(p.comments||[]).length}</div>
+                </div>
+            `).join('');
+
+        const avatarHtml = user.avatar
+            ? `<img src="${user.avatar}" alt="avatar">`
+            : escapeHtml(username.charAt(0).toUpperCase());
+        const bgHtml = user.bg
+            ? `<img src="${user.bg}" alt="bg">`
+            : '';
+
+        const editBioHtml = isOwn ? `
+            <div class="edit-bio-wrap">
+                <input type="text" id="bioInput" placeholder="写点个人简介..." value="${escapeHtml(user.bio || '')}" maxlength="80">
+                <button class="btn btn-sm" onclick="updateBio('${username}')">保存</button>
+            </div>
+        ` : '';
+
+        let adminActionsHtml = '';
+        if (isAdmin && !isOwn && username !== '圣徒') {
+            const isBanned = user.isBanned || false;
+            const banReason = user.banReason || '';
+            adminActionsHtml = `
+                <div class="profile-admin-actions">
+                    <span style="font-size:13px;color:#888;">🔧 管理操作</span>
+                    ${isBanned ? `
+                        <span class="ban-reason">已封禁：${escapeHtml(banReason)}</span>
+                        <button class="btn btn-unban btn-sm" onclick="toggleBan('${username}', false)">解封用户</button>
+                    ` : `
+                        <button class="btn btn-ban btn-sm" onclick="toggleBan('${username}', true)">封禁用户</button>
+                    `}
+                </div>
+            `;
+        }
+
+        const container = document.getElementById('mainContent');
+        container.innerHTML = `
+            <div class="profile-header">
+                <div class="profile-bg" style="${user.bg ? '' : 'background:linear-gradient(135deg,#1a0a0a,#2a1a3a);'}">
+                    ${bgHtml}
+                    ${isOwn ? `<button class="upload-bg-btn" onclick="uploadImage('bg')">🖼️ 换背景</button>` : ''}
+                </div>
+                <div class="profile-info-wrap">
+                    <div class="profile-avatar-wrap">
+                        <div class="profile-avatar">${avatarHtml}</div>
+                        ${isOwn ? `<button class="upload-avatar-btn" onclick="uploadImage('avatar')">📷</button>` : ''}
+                    </div>
+                    <div class="profile-name-bio">
+                        <div class="name">
+                            ${escapeHtml(username)}
+                            ${user.isBanned ? `<span class="banned-badge">🚫 已封禁</span>` : ''}
+                        </div>
+                        <div class="bio">${escapeHtml(user.bio || '这个人很懒，什么都没写。')}</div>
+                        ${editBioHtml}
+                    </div>
+                </div>
+                <div class="profile-stats">
+                    <div class="stat-item"><div class="num">${userPosts.length}</div><div class="label">帖子</div></div>
+                    <div class="stat-item"><div class="num">${totalLikes}</div><div class="label">获赞</div></div>
+                </div>
+            </div>
+            <div class="profile-tabs">
+                <div class="tab ${tab === 'posts' ? 'active' : ''}" onclick="switchProfileTab('posts')">📄 作品</div>
+                <div class="tab ${tab === 'likes' ? 'active' : ''}" onclick="switchProfileTab('likes')">❤️ 喜欢</div>
+            </div>
+            <div class="profile-posts">${listHtml}</div>
+            ${adminActionsHtml}
+            <button class="back-btn" onclick="backToHome()">← 返回首页</button>
+        `;
+
+        document.getElementById('searchBar').style.display = 'none';
+        document.getElementById('postBox').classList.add('hidden');
+
+    } catch (e) {
+        showToast('加载用户信息失败');
+        console.error(e);
+    }
+}
+
+function switchProfileTab(tab) {
+    _profileTab = tab;
+    if (_profileTarget) renderProfilePage(_profileTarget, tab);
+}
+
+function showPostFromProfile(postId) {
+    const p = posts.find(p => p.id === postId);
+    if (!p) return showToast('帖子不存在');
+    backToHome();
+    setTimeout(() => {
+        const items = document.querySelectorAll('.post-item');
+        for (let el of items) {
+            if (el.textContent.includes(p.title)) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.style.borderColor = '#ff4444';
+                el.style.borderWidth = '2px';
+                setTimeout(() => { el.style.borderColor = ''; el.style.borderWidth = ''; }, 2000);
+                break;
+            }
+        }
+    }, 400);
+}
+
+function backToHome() {
+    _profileTarget = null;
+    document.getElementById('searchBar').style.display = 'flex';
+    document.getElementById('postBox').classList.remove('hidden');
+    renderUI();
+}
+
+async function updateBio(username) {
+    const bio = document.getElementById('bioInput').value.trim();
+    try {
+        const res = await fetch(API_URL + '?action=updateBio', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, bio })
+        });
+        if (res.ok) {
+            showToast('简介已更新');
+            if (currentUser && currentUser.username === username) {
+                currentUser.bio = bio;
+                localStorage.setItem('blackisland_user', JSON.stringify(currentUser));
+            }
+            renderProfilePage(username, _profileTab);
+        } else {
+            showToast('更新失败');
+        }
+    } catch (e) {
+        showToast('网络错误');
+    }
+}
+
+// ---------- 上传头像/背景 ----------
+function uploadImage(type) {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.onchange = async function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (file.size > 2 * 1024 * 1024) {
+            showToast('图片不能超过2MB');
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = async function(ev) {
+            const base64 = ev.target.result;
+            try {
+                const action = type === 'avatar' ? 'uploadAvatar' : 'uploadBg';
+                const res = await fetch(API_URL + '?action=' + action, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: currentUser.username, image: base64 })
+                });
+                const result = await res.json();
+                if (result.status === 'ok') {
+                    showToast(type === 'avatar' ? '头像已更新' : '背景已更新');
+                    if (type === 'avatar') {
+                        currentUser.avatar = result.path;
+                    } else {
+                        currentUser.bg = result.path;
+                    }
+                    localStorage.setItem('blackisland_user', JSON.stringify(currentUser));
+                    renderProfilePage(_profileTarget, _profileTab);
+                } else {
+                    showToast('上传失败');
+                }
+            } catch (err) {
+                showToast('上传出错');
+                console.error(err);
+            }
+        };
+        reader.readAsDataURL(file);
+    };
+    input.click();
+}
+
+// ---------- 封禁/解封 ----------
+async function toggleBan(targetUsername, ban) {
+    if (!currentUser || currentUser.role !== 'admin') return showToast('仅管理员可操作');
+    if (targetUsername === '圣徒') return showToast('不能封禁系统管理员');
+    
+    let reason = '';
+    if (ban) {
+        reason = prompt('请输入封禁原因（可选）：');
+        if (reason === null) return;
+        if (!reason.trim()) reason = '违规操作';
+    }
+    
+    try {
+        const res = await fetch(API_URL + '?action=toggleBan', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                admin: currentUser.username,
+                target: targetUsername,
+                reason: reason.trim(),
+                ban: ban
+            })
+        });
+        const result = await res.json();
+        if (result.status === 'ok') {
+            showToast(result.message);
+            const target = users.find(u => u.username === targetUsername);
+            if (target) {
+                target.isBanned = ban;
+                target.banReason = ban ? reason : '';
+            }
+            if (targetUsername === currentUser.username) {
+                logout();
+            }
+            renderProfilePage(targetUsername, _profileTab);
+        } else {
+            showToast(result.message || '操作失败');
+        }
+    } catch (e) {
+        showToast('网络错误');
+        console.error(e);
+    }
+}
+
+// ============================================================
+// 管理 / 开发者
+// ============================================================
+
+async function toggleMaintenance() {
+    if (!currentUser || currentUser.role !== 'admin') return showToast('仅管理员可操作');
+    maintenanceMode = !maintenanceMode;
+    await saveData();
+    renderUI();
+}
+
+async function clearAllPosts() {
+    if (!currentUser || currentUser.role !== 'admin') return showToast('仅管理员可操作');
+    if (!confirm('确定清空所有帖子？不可恢复！')) return;
+    posts = [];
+    await saveData();
+    renderPosts();
+}
+
+function refreshStats() {
+    document.getElementById('totalPosts').textContent = posts.length;
+    document.getElementById('totalUsers').textContent = users.length;
+    let c = 0; posts.forEach(p => c += (p.comments || []).length);
+    document.getElementById('totalComments').textContent = c;
+    document.getElementById('serverTime').textContent = new Date().toLocaleTimeString('zh-CN');
+}
+
+async function generateTestPost() {
+    if (!currentUser || currentUser.role !== 'developer') return;
+    const titles = ['测试帖 #', '开发者调试', '性能测试', 'API 测试'];
+    const contents = ['自动生成', '测试权限', '请忽略', '验证删除'];
+    const idx = Math.floor(Math.random() * titles.length);
+    posts.push({
+        id: Date.now(),
+        author: currentUser.username,
+        title: titles[idx] + Date.now().toString().slice(-4),
+        content: contents[idx] + ' (生成于 ' + new Date().toLocaleString('zh-CN') + ')',
+        category: ['tech','help','announce','chat'][idx],
+        time: new Date().toLocaleString('zh-CN'),
+        likes: 0, comments: [], editedAt: null
+    });
+    await saveData();
+    renderPosts();
+    refreshStats();
+}
+
+function exportData() {
+    const data = { users, posts, maintenance: maintenanceMode };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '黑岛论坛数据_' + new Date().toISOString().slice(0,10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+}
+
+// ============================================================
+// 启动
+// ============================================================
+loadData();
+</script>
+</body>
+</html>
